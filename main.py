@@ -2,6 +2,7 @@ import os, sys
 sys.setrecursionlimit(10000)
 
 def solve_one(U, sets):
+    if U == 0: return 0
     full = (1 << U) - 1
     uniq = list({s for s in sets if s})
     uniq.sort(key=lambda s: -s.bit_count())
@@ -28,10 +29,26 @@ def solve_one(U, sets):
         for s in cover[e]: m |= s
         neigh[e] = m
     maxsize = max(s.bit_count() for s in sets)
-    uncovered, ub = full, 0
-    while uncovered:
-        s = max(sets, key=lambda s: (s & uncovered).bit_count())
-        uncovered &= ~s; ub += 1
+    def greedy(pool):
+        uncovered, chosen = full, []
+        while uncovered:
+            s = max(pool, key=lambda s: (s & uncovered).bit_count())
+            if not (s & uncovered): break
+            chosen.append(s); uncovered &= ~s
+        for s in list(chosen):
+            rest = 0
+            for x in chosen:
+                if x is not s: rest |= x
+            if rest == full: chosen.remove(s)
+        return len(chosen)
+    ub = greedy(sets)
+    seed = 1234567
+    for _ in range(24):
+        pool = list(sets)
+        for i in range(len(pool) - 1, 0, -1):
+            seed = (seed * 1103515245 + 12345) & 0x7fffffff
+            j = seed % (i + 1); pool[i], pool[j] = pool[j], pool[i]
+        ub = min(ub, greedy(pool))
     best = [ub]
     seen = {}
     order = sorted(range(U), key=lambda e: len(cover[e]))
