@@ -1,4 +1,4 @@
-import sys
+import os, sys
 sys.setrecursionlimit(10000)
 
 def solve_one(U, sets):
@@ -70,10 +70,10 @@ def solve_one(U, sets):
     search(full, 0)
     return best[0]
 
-def main():
-    data = list(map(int, sys.stdin.buffer.read().split()))
-    if not data: return
-    it = iter(data); t = next(it); out = []
+def solve_bytes(data):
+    nums = list(map(int, data.split()))
+    if not nums: return ""
+    it = iter(nums); t = next(it); out = []
     for _ in range(t):
         try: U = next(it); M = next(it)
         except StopIteration: break
@@ -84,7 +84,18 @@ def main():
                 mask |= 1 << next(it)
             sets.append(mask)
         out.append(str(solve_one(U, sets)))
-    sys.stdout.write("\n".join(out) + "\n")
+    return "\n".join(out) + ("\n" if out else "")
+
+def main():
+    I = os.environ.get("MAKEFUN_INPUT_DIR", "/input"); O = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    files = sorted(f for f in os.listdir(I) if f.endswith(".in")) if os.path.isdir(I) else []
+    if files:
+        os.makedirs(O, exist_ok=True)
+        for f in files:
+            with open(os.path.join(I, f), "rb") as fh: data = fh.read()
+            with open(os.path.join(O, f[:-3] + ".out"), "w") as fh: fh.write(solve_bytes(data))
+    else:
+        sys.stdout.write(solve_bytes(sys.stdin.buffer.read()))
 
 if __name__ == "__main__":
     main()
